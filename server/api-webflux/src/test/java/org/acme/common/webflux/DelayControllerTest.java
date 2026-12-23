@@ -1,0 +1,50 @@
+package org.acme.common.webflux;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.reactive.server.WebTestClient;
+
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
+class DelayControllerTest {
+
+    @Autowired
+    WebTestClient client;
+
+    @ParameterizedTest
+    @CsvSource({
+            "/api/delay, parallel",
+            "/api/delay/blocking, boundedElastic"
+    })
+    void returnsTimings(String path, String threadPrefix) {
+        client.post().uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"timeoutMs\":50}")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.requestedTimeoutMs").isEqualTo(50)
+                .jsonPath("$.timeIn").exists()
+                .jsonPath("$.timeOut").exists()
+                .jsonPath("$.processingTimeMs").value(Long.class, ms -> assertThat(ms).isGreaterThanOrEqualTo(50))
+                .jsonPath("$.thread").value(String.class, t -> assertThat(t).startsWith(threadPrefix));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/delay", "/api/delay/blocking"})
+    void rejectsNegativeTimeout(String path) {
+        client.post().uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"timeoutMs\":-1}")
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+}
