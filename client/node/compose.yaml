@@ -1,0 +1,15 @@
+# Node client (web UI + Node runner) only. By default it reaches the servers
+# and the Python client on the host. The root compose.yaml points it at the
+# other containers instead.
+services:
+  client-node:
+    build: .
+    image: async-spring-test/client-node
+    ports:
+      - "4173:4173"
+    environment:
+      WEBMVC_URL: ${WEBMVC_URL:-http://host.docker.internal:8080}
+      WEBFLUX_URL: ${WEBFLUX_URL:-http://host.docker.internal:8081}
+      PYTHON_RUNNER_URL: ${PYTHON_RUNNER_URL:-http://host.docker.internal:8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

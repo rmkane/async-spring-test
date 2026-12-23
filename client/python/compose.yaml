@@ -1,0 +1,13 @@
+# Python client only. By default it reaches servers published on the host.
+# The root compose.yaml points it at the server containers instead.
+services:
+  client-python:
+    build: .
+    image: async-spring-test/client-python
+    ports:
+      - "8000:8000"
+    environment:
+      WEBMVC_URL: ${WEBMVC_URL:-http://host.docker.internal:8080}
+      WEBFLUX_URL: ${WEBFLUX_URL:-http://host.docker.internal:8081}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

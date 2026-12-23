@@ -1,0 +1,13 @@
+# Full stack: both servers and both clients.
+#   docker compose up --build
+# Web UI (Node client):   http://localhost:4173
+# Python client API:      http://localhost:8000/docs
+name: async-spring-test
+
+include:
+  - path: server/compose.yaml
+  - path: client/node/compose.yaml
+    # Clients reach the servers (and each other) over the compose network.
+    env_file: stack.env
+  - path: client/python/compose.yaml
+    env_file: stack.env

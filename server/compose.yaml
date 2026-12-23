@@ -1,0 +1,17 @@
+# Both servers. Build context is this directory because the apps share core-service.
+services:
+  api-webmvc:
+    build:
+      context: .
+      dockerfile: api-webmvc/Dockerfile
+    image: async-spring-test/api-webmvc
+    ports:
+      - "8080:8080"
+
+  api-webflux:
+    build:
+      context: .
+      dockerfile: api-webflux/Dockerfile
+    image: async-spring-test/api-webflux
+    ports:
+      - "8081:8081"
