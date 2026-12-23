@@ -1,5 +1,5 @@
 import type { RunnerKind } from '../shared/model.ts';
-import { TARGET_IDS, TARGETS, type Server, type Target } from '../shared/targets.ts';
+import { resolveSelection, SELECTIONS, type Selection, type Server, type Target } from '../shared/targets.ts';
 import { $ } from './dom.ts';
 import { RUNNERS } from './runners.ts';
 
@@ -11,13 +11,10 @@ export interface FormValues {
   browserUrls: Record<Server, string>;
 }
 
-const ALL = 'all';
-
 /** Fills the select options and defaults, and keeps the runner hint in sync. */
 export function initForm(form: HTMLFormElement): void {
   const targetSelect = field<HTMLSelectElement>(form, 'target');
-  targetSelect.append(new Option('All three (one after the other)', ALL));
-  for (const id of TARGET_IDS) targetSelect.append(new Option(TARGETS[id].label, id));
+  for (const { value, label } of SELECTIONS) targetSelect.append(new Option(label, value));
 
   const runnerSelect = field<HTMLSelectElement>(form, 'runner');
   for (const [id, info] of Object.entries(RUNNERS)) runnerSelect.append(new Option(info.label, id));
@@ -32,12 +29,12 @@ export function initForm(form: HTMLFormElement): void {
 }
 
 export function readForm(form: HTMLFormElement): FormValues {
-  const target = field<HTMLSelectElement>(form, 'target').value;
+  const selection = field<HTMLSelectElement>(form, 'target').value as Selection;
   return {
     requests: Number(field<HTMLInputElement>(form, 'requests').value),
     timeoutMs: Number(field<HTMLInputElement>(form, 'timeoutMs').value),
     runner: field<HTMLSelectElement>(form, 'runner').value as RunnerKind,
-    targets: target === ALL ? TARGET_IDS : [target as Target],
+    targets: resolveSelection(selection),
     browserUrls: {
       webmvc: field<HTMLInputElement>(form, 'webmvcUrl').value,
       webflux: field<HTMLInputElement>(form, 'webfluxUrl').value,

@@ -8,8 +8,8 @@ import org.acme.common.core.model.DelayResponse;
 
 /**
  * Records when a delay request started; {@link #finish()} builds the response.
- * Lets callers wait however they like (blocking sleep, reactive timer, ...)
- * while the timing and response shape stay in one place.
+ * Lets callers wait however they like (blocking sleep, scheduled timer,
+ * reactive timer) while the timing and response shape stay in one place.
  */
 public final class DelayTimer {
 
@@ -23,6 +23,17 @@ public final class DelayTimer {
 
     public Duration delay() {
         return Duration.ofMillis(request.timeoutMs());
+    }
+
+    /** Sleeps on the current thread for the delay, then finishes. */
+    DelayResponse sleepThenFinish() {
+        try {
+            Thread.sleep(delay());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while sleeping", e);
+        }
+        return finish();
     }
 
     /** Builds the response; {@code thread} is whichever thread finishes the request. */

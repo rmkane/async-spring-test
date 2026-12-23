@@ -21,8 +21,9 @@ class DelayControllerTest {
 
     @ParameterizedTest
     @CsvSource({
-            "/api/delay, parallel",
-            "/api/delay/blocking, boundedElastic"
+            "/api/delay/blocking, boundedElastic",
+            "/api/delay/virtual-threads, virtual-",
+            "/api/delay/non-blocking, parallel"
     })
     void returnsTimings(String path, String threadPrefix) {
         client.post().uri(path)
@@ -39,7 +40,7 @@ class DelayControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/delay", "/api/delay/blocking"})
+    @ValueSource(strings = {"/api/delay/blocking", "/api/delay/virtual-threads", "/api/delay/non-blocking"})
     void rejectsNegativeTimeout(String path) {
         client.post().uri(path)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -49,6 +50,7 @@ class DelayControllerTest {
                 .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(400)
-                .jsonPath("$.detail").value(String.class, d -> org.assertj.core.api.Assertions.assertThat(d).contains("timeoutMs"));
+                .jsonPath("$.detail").value(String.class, d -> assertThat(d).contains("timeoutMs"));
     }
+
 }

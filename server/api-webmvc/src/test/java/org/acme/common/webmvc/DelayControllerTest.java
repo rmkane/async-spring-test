@@ -1,12 +1,16 @@
 package org.acme.common.webmvc;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
@@ -15,9 +19,14 @@ class DelayControllerTest {
     @Autowired
     RestTestClient client;
 
-    @Test
-    void returnsTimings() {
-        client.post().uri("/api/delay")
+    @ParameterizedTest
+    @CsvSource({
+            "/api/delay/blocking, http-nio",
+            "/api/delay/virtual-threads, virtual-",
+            "/api/delay/non-blocking, delay-timer-"
+    })
+    void returnsTimings(String path, String threadPrefix) {
+        client.post().uri(path)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"timeoutMs\":50}")
                 .exchange()
@@ -26,12 +35,14 @@ class DelayControllerTest {
                 .jsonPath("$.requestedTimeoutMs").isEqualTo(50)
                 .jsonPath("$.timeIn").exists()
                 .jsonPath("$.timeOut").exists()
-                .jsonPath("$.processingTimeMs").value(Long.class, ms -> org.assertj.core.api.Assertions.assertThat(ms).isGreaterThanOrEqualTo(50));
+                .jsonPath("$.processingTimeMs").value(Long.class, ms -> assertThat(ms).isGreaterThanOrEqualTo(50))
+                .jsonPath("$.thread").value(String.class, t -> assertThat(t).startsWith(threadPrefix));
     }
 
-    @Test
-    void rejectsNegativeTimeout() {
-        client.post().uri("/api/delay")
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/delay/blocking", "/api/delay/virtual-threads", "/api/delay/non-blocking"})
+    void rejectsNegativeTimeout(String path) {
+        client.post().uri(path)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"timeoutMs\":-1}")
                 .exchange()
@@ -39,6 +50,7 @@ class DelayControllerTest {
                 .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(400)
-                .jsonPath("$.detail").value(String.class, d -> org.assertj.core.api.Assertions.assertThat(d).contains("timeoutMs"));
+                .jsonPath("$.detail").value(String.class, d -> assertThat(d).contains("timeoutMs"));
     }
+
 }

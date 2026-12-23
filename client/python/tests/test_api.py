@@ -11,7 +11,7 @@ def _client(base_url: str) -> TestClient:
 
 def test_run_returns_camel_case_contract(fake_server_url):
     res = _client(fake_server_url).post(
-        "/runner/run", json={"target": "webmvc", "requests": 5, "timeoutMs": 1}
+        "/runner/run", json={"target": "webmvc-blocking", "requests": 5, "timeoutMs": 1}
     )
 
     assert res.status_code == 200

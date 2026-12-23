@@ -4,9 +4,9 @@
   --text: #1d1d1b;
   --muted: #6b6b66;
   --border: #e2e2dc;
-  --mvc: #2f6fde;
-  --flux: #1f9d74;
-  --flux-blocking: #c27c0e;
+  --blocking: #c9502f;
+  --virtual: #7a5bd6;
+  --non-blocking: #1f9d74;
   --fail: #d1453b;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--text);
@@ -20,9 +20,9 @@
     --text: #ececea;
     --muted: #9a9a93;
     --border: #33332f;
-    --mvc: #6a9cf5;
-    --flux: #4cc59c;
-    --flux-blocking: #e3a23b;
+    --blocking: #ec7a5a;
+    --virtual: #a68cf0;
+    --non-blocking: #4cc59c;
   }
 }
 * { box-sizing: border-box; }
@@ -66,12 +66,14 @@ button:disabled { opacity: 0.5; cursor: progress; }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--mvc);
+  border-left: 4px solid var(--strategy, var(--muted));
   border-radius: 10px;
   padding: 16px 18px;
 }
-.card.webflux { border-left-color: var(--flux); }
-.card.webflux-blocking { border-left-color: var(--flux-blocking); }
+/* Colour encodes the strategy; the title names the server. */
+.card.blocking { --strategy: var(--blocking); }
+.card.virtual-threads { --strategy: var(--virtual); }
+.card.non-blocking { --strategy: var(--non-blocking); }
 .card h2 .muted { font-weight: 400; font-size: 14px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .stat { display: flex; flex-direction: column; }
@@ -87,9 +89,7 @@ button:disabled { opacity: 0.5; cursor: progress; }
   border-radius: 4px;
   overflow: hidden;
 }
-.bar { position: absolute; background: var(--mvc); opacity: 0.85; border-radius: 1px; }
-.webflux .bar { background: var(--flux); }
-.webflux-blocking .bar { background: var(--flux-blocking); }
+.bar { position: absolute; background: var(--strategy, var(--muted)); opacity: 0.85; border-radius: 1px; }
 .bar.failed { background: var(--fail); }
 .error { color: var(--fail); font-size: 13px; }
 

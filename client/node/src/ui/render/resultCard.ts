@@ -14,7 +14,8 @@ function stat(label: string, value: string, note?: string, big = false): HTMLEle
 
 export function renderResultCard(run: RunResult): HTMLElement {
   const s = run.summary;
-  const card = el('article', { className: `card ${run.target}` });
+  const { server, strategy } = TARGETS[run.target];
+  const card = el('article', { className: `card ${server} ${strategy}` });
 
   const title = el('h2', { text: TARGETS[run.target].label });
   title.append(

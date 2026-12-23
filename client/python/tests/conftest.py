@@ -14,9 +14,8 @@ def _fake_delay_server() -> FastAPI:
     """Stands in for the Spring servers: answers instantly with the same shape."""
     app = FastAPI()
 
-    @app.post("/api/delay")
-    @app.post("/api/delay/blocking")
-    async def delay(body: DelayRequest) -> DelayResponse:
+    @app.post("/api/delay/{strategy}")
+    async def delay(strategy: str, body: DelayRequest) -> DelayResponse:
         if body.timeout_ms < 0:
             raise HTTPException(400, "negative")
         now = datetime.now(UTC)
@@ -25,7 +24,7 @@ def _fake_delay_server() -> FastAPI:
             time_in=now,
             time_out=now,
             processing_time_ms=body.timeout_ms,
-            thread="fake-1",
+            thread=f"fake-{strategy}",
         )
 
     return app

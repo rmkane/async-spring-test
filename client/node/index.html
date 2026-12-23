@@ -12,8 +12,10 @@
         <h1>MVC vs WebFlux</h1>
         <p class="lede">
           Fires <em>N</em> concurrent <code>POST /api/delay</code> requests at each server and measures how long the
-          whole batch takes. With unlimited concurrency, total time ≈ the delay. A blocking sleep holds a server thread for
-          the whole delay, so a capped thread pool turns the batch into waves; <code>Mono.delay</code> holds no thread.
+          whole batch takes. With unlimited concurrency, total time ≈ the delay. Each server waits three ways:
+          <strong>blocking</strong> holds a pooled thread for the whole delay, so a capped pool turns the batch into
+          waves; <strong>virtual threads</strong> block a cheap thread instead; <strong>non-blocking</strong> holds no
+          thread at all.
         </p>
       </header>
 

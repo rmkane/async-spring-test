@@ -8,9 +8,7 @@ from loadtest.batch import run_batch
 from loadtest.config import Settings
 from loadtest.models import MAX_REQUESTS, MAX_TIMEOUT_MS, RunRequest, RunResult
 from loadtest.report import format_table
-from loadtest.targets import Target
-
-ALL = "all"
+from loadtest.targets import ALL, SELECTIONS, Target, resolve_selection
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -18,7 +16,13 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     run = commands.add_parser("run", help="send one batch per target and print a summary")
-    run.add_argument("-t", "--target", choices=[ALL, *Target], default=ALL)
+    run.add_argument(
+        "-t",
+        "--target",
+        choices=SELECTIONS,
+        default=ALL,
+        help="'all', a server (every strategy on it) or one target",
+    )
     run.add_argument("-n", "--requests", type=int, default=1000, help=f"1-{MAX_REQUESTS}")
     run.add_argument(
         "-d", "--delay", type=int, default=1000, help=f"delay per request, ms (0-{MAX_TIMEOUT_MS})"
@@ -52,7 +56,7 @@ def main(argv: list[str] | None = None) -> None:
         uvicorn.run(create_app(), host=args.host, port=args.port)
         return
 
-    targets = list(Target) if args.target == ALL else [Target(args.target)]
+    targets = resolve_selection(args.target)
     runs = asyncio.run(_run_targets(targets, args.requests, args.delay))
     if args.json:
         print(json.dumps([r.model_dump(by_alias=True, exclude_none=True) for r in runs], indent=2))

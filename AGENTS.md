@@ -67,13 +67,15 @@ Use each module's own package manager: Maven in `server/`, pnpm (not npm or yarn
   pass.
 - **Java:** use records for request and response models.
 
+
 ## Contracts that must stay in sync
 
 The same contracts exist in more than one language. If you change one copy, change every
 copy in the same commit:
 
-- **Server API.** `POST /api/delay` and `/api/delay/blocking` are defined in
-  `core-service` (`model/`, `web/ApiPaths`). Their mirrors are:
+- **Server API.** Both servers expose `POST /api/delay/{blocking,virtual-threads,non-blocking}`.
+  These are defined in `core-service` (`model/`, `web/ApiPaths`, `service/DelayService`).
+  Their mirrors are:
   - `client/node/src/shared/batch.ts`
   - `client/python/src/loadtest/server_api.py`
 
@@ -84,7 +86,8 @@ copy in the same commit:
   `RunResult`. A bad request gets a 400 with `{"error": "..."}`. It is defined in:
   - `client/node/src/shared/model.ts`
   - `client/python/src/loadtest/models.py`
-- **Targets** (target id → server, path and label) are defined in:
+- **Targets** are every server × strategy pair (`<server>-<strategy>`), plus each server's
+  default strategy. They are defined in:
   - `client/node/src/shared/targets.ts`
   - `client/python/src/loadtest/targets.py`
 

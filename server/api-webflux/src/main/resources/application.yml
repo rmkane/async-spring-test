@@ -8,6 +8,7 @@ app:
   openapi:
     title: Delay API (Spring WebFlux)
     description: >
-      Reactive Spring WebFlux server. `/api/delay` waits with `Mono.delay` and holds
-      no thread; `/api/delay/blocking` sleeps on boundedElastic for comparison.
+      Spring WebFlux server. The default style (`/non-blocking`) waits with
+      `Mono.delay` and holds no thread; `/blocking` and `/virtual-threads` offload
+      a blocking sleep to boundedElastic or a virtual thread.
     version: "@project.version@"

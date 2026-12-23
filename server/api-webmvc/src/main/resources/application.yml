@@ -1,6 +1,10 @@
 spring:
   application:
     name: api-webmvc
+  mvc:
+    async:
+      # Above the 60 s max delay; Tomcat's default async timeout is 30 s.
+      request-timeout: 90s
 server:
   port: 8080
 
@@ -8,6 +12,7 @@ app:
   openapi:
     title: Delay API (Spring MVC)
     description: >
-      Blocking Spring MVC server. Every request holds a Tomcat thread for its
-      whole delay, so concurrency is capped by the servlet thread pool.
+      Spring MVC server. The default style (`/blocking`) holds a Tomcat thread for
+      the whole delay; `/virtual-threads` and `/non-blocking` use servlet async
+      to release it.
     version: "@project.version@"

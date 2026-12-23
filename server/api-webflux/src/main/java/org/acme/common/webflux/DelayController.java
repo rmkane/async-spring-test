@@ -17,6 +17,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+/**
+ * Spring WebFlux. Handlers run on the Netty event loop, which must never
+ * block, so blocking work is always moved to another thread. Validation runs
+ * inside {@link Mono#defer} so a bad request becomes an error signal (400).
+ */
 @RestController
 @RequestMapping(ApiPaths.BASE)
 @CrossOrigin(origins = "${app.cors.allowed-origins:*}")
@@ -30,30 +35,44 @@ public class DelayController {
     }
 
     @Operation(
-            operationId = "delay",
-            summary = "Wait without blocking a thread (Mono.delay)",
+            operationId = "delayBlocking",
+            summary = "Sleep on a boundedElastic thread",
             description = """
-                    Schedules a timer for `timeoutMs` and releases the thread. No thread is held \
-                    while waiting, so thousands of concurrent requests share a few Reactor threads.""")
+                    The standard way to call blocking code from WebFlux: offload it to the \
+                    `boundedElastic` scheduler. That pool is capped at 10 × CPU cores by \
+                    default, so concurrent requests beyond the cap queue.""")
     @DelayApiResponses
-    @PostMapping(ApiPaths.DELAY)
-    public Mono<DelayResponse> delay(@RequestBody DelayRequest request) {
+    @PostMapping(ApiPaths.BLOCKING)
+    public Mono<DelayResponse> blocking(@RequestBody DelayRequest request) {
+        return Mono.fromCallable(() -> delayService.blocking(request))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Operation(
+            operationId = "delayVirtualThreads",
+            summary = "Sleep on a virtual thread (Mono.fromFuture)",
+            description = """
+                    Offloads the blocking sleep to a new virtual thread instead of \
+                    `boundedElastic`, so there is no pool cap.""" + ApiDocs.VIRTUAL_THREADS_NOTE)
+    @DelayApiResponses
+    @PostMapping(ApiPaths.VIRTUAL_THREADS)
+    public Mono<DelayResponse> virtualThreads(@RequestBody DelayRequest request) {
+        return Mono.defer(() -> Mono.fromFuture(delayService.onVirtualThread(request)));
+    }
+
+    @Operation(
+            operationId = "delayNonBlocking",
+            summary = "Wait on a timer (Mono.delay)" + ApiDocs.DEFAULT_MARK,
+            description = """
+                    The idiomatic WebFlux style. Mono.delay schedules a timer and releases \
+                    the thread; no thread is held while waiting, so thousands of concurrent \
+                    requests share a few Reactor threads.""")
+    @DelayApiResponses
+    @PostMapping(ApiPaths.NON_BLOCKING)
+    public Mono<DelayResponse> nonBlocking(@RequestBody DelayRequest request) {
         return Mono.defer(() -> {
             var timer = delayService.start(request);
             return Mono.delay(timer.delay()).map(tick -> timer.finish());
         });
-    }
-
-    @Operation(
-            operationId = "delayBlocking",
-            summary = "Wait, blocking a boundedElastic thread",
-            description = """
-                    For comparison: sleeps on a `boundedElastic` thread for `timeoutMs`. That pool \
-                    is capped at 10 × CPU cores by default, so concurrent requests beyond the cap queue.""")
-    @DelayApiResponses
-    @PostMapping(ApiPaths.DELAY_BLOCKING)
-    public Mono<DelayResponse> delayBlocking(@RequestBody DelayRequest request) {
-        return Mono.fromCallable(() -> delayService.process(request))
-                .subscribeOn(Schedulers.boundedElastic());
     }
 }
