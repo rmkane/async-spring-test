@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -24,13 +25,10 @@ import reactor.core.scheduler.Schedulers;
 @RestController
 @RequestMapping(ApiPaths.BASE)
 @Tag(name = ApiDocs.DELAY_TAG)
+@RequiredArgsConstructor
 public class DelayController {
 
     private final DelayService delayService;
-
-    public DelayController(DelayService delayService) {
-        this.delayService = delayService;
-    }
 
     @Operation(
             operationId = "delayBlocking",

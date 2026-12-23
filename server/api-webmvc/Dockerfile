@@ -4,6 +4,7 @@
 
 FROM maven:3-eclipse-temurin-25 AS build
 WORKDIR /src
+COPY .mvn .mvn
 COPY pom.xml .
 COPY core-service/pom.xml core-service/
 COPY api-webmvc/pom.xml api-webmvc/

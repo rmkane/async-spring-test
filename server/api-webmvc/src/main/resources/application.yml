@@ -8,6 +8,11 @@ spring:
 server:
   port: 8080
 
+logging:
+  level:
+    # debug logs every request; keep info for load tests.
+    org.acme.common: info
+
 app:
   cors:
     allowed-origins: "*"

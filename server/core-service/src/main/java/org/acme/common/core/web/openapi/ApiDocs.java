@@ -2,7 +2,11 @@ package org.acme.common.core.web.openapi;
 
 import org.acme.common.core.model.DelayRequest;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /** OpenAPI text shared by both servers, so their docs stay consistent. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ApiDocs {
 
     public static final String DELAY_TAG = "Delay";
@@ -21,7 +25,4 @@ public final class ApiDocs {
     public static final String VIRTUAL_THREADS_NOTE = """
              Virtual threads are cheap, so blocking code scales without a reactive rewrite; \
             each sleep still occupies one (virtual) thread.""";
-
-    private ApiDocs() {
-    }
 }

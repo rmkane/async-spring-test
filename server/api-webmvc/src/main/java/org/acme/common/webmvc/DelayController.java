@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Spring MVC. Returning a {@link CompletableFuture} switches the request to
@@ -24,13 +25,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping(ApiPaths.BASE)
 @Tag(name = ApiDocs.DELAY_TAG)
+@RequiredArgsConstructor
 public class DelayController {
 
     private final DelayService delayService;
-
-    public DelayController(DelayService delayService) {
-        this.delayService = delayService;
-    }
 
     @Operation(
             operationId = "delayBlocking",

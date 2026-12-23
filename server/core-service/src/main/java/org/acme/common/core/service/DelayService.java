@@ -11,6 +11,8 @@ import org.acme.common.core.model.DelayRequest;
 import org.acme.common.core.model.DelayResponse;
 import org.springframework.stereotype.Service;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * The ways to wait, shared by both servers. Each method validates the request
  * synchronously (throwing {@link IllegalArgumentException}), so errors map to
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Service;
  * </ul>
  * For a framework's own timer (e.g. {@code Mono.delay}), use {@link #start}.
  */
+@Slf4j
 @Service
 public class DelayService implements AutoCloseable {
 
@@ -46,6 +49,7 @@ public class DelayService implements AutoCloseable {
             throw new IllegalArgumentException(
                     "timeoutMs must be between 0 and " + DelayRequest.MAX_TIMEOUT_MS + ", was " + timeoutMs);
         }
+        log.debug("Delay of {} ms started on {}", timeoutMs, Thread.currentThread().getName());
         return new DelayTimer(request);
     }
 
@@ -77,6 +81,7 @@ public class DelayService implements AutoCloseable {
 
     @Override
     public void close() {
+        log.info("Shutting down delay timer and virtual-thread executor");
         timer.shutdownNow();
         virtualThreads.shutdownNow();
     }

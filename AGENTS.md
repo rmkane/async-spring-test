@@ -67,6 +67,23 @@ Use each module's own package manager: Maven in `server/`, pnpm (not npm or yarn
   pass.
 - **Java:** use records for request and response models.
 
+## Java boilerplate and logging
+
+- **Lombok handles boilerplate.** The parent pom sets it up for every module: it is
+  compile-time only and excluded from the server jars.
+  - Inject dependencies through `private final` fields and `@RequiredArgsConstructor`. Don't
+    write constructors by hand.
+  - Use `@NoArgsConstructor(access = AccessLevel.PRIVATE)` on classes that only hold
+    constants.
+  - Use `@Getter`, `@Data`, `@Builder` and so on for mutable or builder-style classes.
+- **Records stay records.** Immutable data (models, `@ConfigurationProperties`) uses Java
+  records, not `@Data` or `@Value`.
+- **Logging:** use `@Slf4j` and `log.info("... {}", arg)` placeholders. Never build log
+  messages by concatenating strings, and never use `System.out`.
+  - Anything logged per request is DEBUG. Load tests send thousands of requests, so the
+    default level (`org.acme.common: info`) must stay quiet on the request path.
+  - INFO is for startup and shutdown events.
+
 ## Configuration
 
 - **Java:** bind settings to a `@ConfigurationProperties` record (for example,
