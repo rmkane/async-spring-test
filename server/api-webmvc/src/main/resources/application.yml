@@ -3,3 +3,11 @@ spring:
     name: api-webmvc
 server:
   port: 8080
+
+app:
+  openapi:
+    title: Delay API (Spring MVC)
+    description: >
+      Blocking Spring MVC server. Every request holds a Tomcat thread for its
+      whole delay, so concurrency is capped by the servlet thread pool.
+    version: "@project.version@"

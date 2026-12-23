@@ -76,6 +76,10 @@ copy in the same commit:
   `core-service` (`model/`, `web/ApiPaths`). Their mirrors are:
   - `client/node/src/shared/batch.ts`
   - `client/python/src/loadtest/server_api.py`
+
+  Errors are RFC 9457 problem details (`application/problem+json`), built by
+  `web/ApiExceptionHandler`. The OpenAPI docs both servers share (`@Schema` on the
+  models, `web/openapi/`) must be updated in the same commit.
 - **Runner API.** `POST /runner/run` takes `{target, requests, timeoutMs}` and returns a
   `RunResult`. A bad request gets a 400 with `{"error": "..."}`. It is defined in:
   - `client/node/src/shared/model.ts`

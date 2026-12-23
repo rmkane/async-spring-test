@@ -11,15 +11,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class DelayService {
 
-    /** Upper bound on a single delay, so a bad payload cannot hold a request forever. */
-    public static final long MAX_TIMEOUT_MS = 60_000;
-
     /** Validates the request and starts the clock. */
     public DelayTimer start(DelayRequest request) {
         long timeoutMs = request.timeoutMs();
-        if (timeoutMs < 0 || timeoutMs > MAX_TIMEOUT_MS) {
+        if (timeoutMs < 0 || timeoutMs > DelayRequest.MAX_TIMEOUT_MS) {
             throw new IllegalArgumentException(
-                    "timeoutMs must be between 0 and " + MAX_TIMEOUT_MS + ", was " + timeoutMs);
+                    "timeoutMs must be between 0 and " + DelayRequest.MAX_TIMEOUT_MS + ", was " + timeoutMs);
         }
         return new DelayTimer(request);
     }

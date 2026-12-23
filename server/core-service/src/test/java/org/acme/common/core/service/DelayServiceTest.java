@@ -38,7 +38,7 @@ class DelayServiceTest {
 
     @Test
     void rejectsTimeoutAboveMax() {
-        assertThatThrownBy(() -> service.process(new DelayRequest(DelayService.MAX_TIMEOUT_MS + 1)))
+        assertThatThrownBy(() -> service.process(new DelayRequest(DelayRequest.MAX_TIMEOUT_MS + 1)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

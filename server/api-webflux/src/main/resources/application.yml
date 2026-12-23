@@ -3,3 +3,11 @@ spring:
     name: api-webflux
 server:
   port: 8081
+
+app:
+  openapi:
+    title: Delay API (Spring WebFlux)
+    description: >
+      Reactive Spring WebFlux server. `/api/delay` waits with `Mono.delay` and holds
+      no thread; `/api/delay/blocking` sleeps on boundedElastic for comparison.
+    version: "@project.version@"

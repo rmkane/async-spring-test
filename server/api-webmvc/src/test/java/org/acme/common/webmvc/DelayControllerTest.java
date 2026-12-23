@@ -35,6 +35,10 @@ class DelayControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"timeoutMs\":-1}")
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.detail").value(String.class, d -> org.assertj.core.api.Assertions.assertThat(d).contains("timeoutMs"));
     }
 }
