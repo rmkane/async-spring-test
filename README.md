@@ -46,8 +46,8 @@ make down
 |---|---|
 | Web UI (Node client) | http://localhost:4173 |
 | Python client API docs | http://localhost:8000/docs |
-| WebMVC server | http://localhost:8080 |
-| WebFlux server | http://localhost:8081 |
+| WebMVC server (Swagger UI) | http://localhost:8080/swagger-ui.html |
+| WebFlux server (Swagger UI) | http://localhost:8081/swagger-ui.html |
 
 In the web UI, choose the number of requests, the delay, the target and the runner:
 

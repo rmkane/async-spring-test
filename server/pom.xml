@@ -18,6 +18,7 @@
 
     <properties>
         <java.version>25</java.version>
+        <springdoc.version>3.3.0</springdoc.version>
     </properties>
 
     <modules>
@@ -28,6 +29,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-bom</artifactId>
+                <version>${springdoc.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.acme.common</groupId>
                 <artifactId>core-service</artifactId>
