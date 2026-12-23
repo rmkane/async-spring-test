@@ -19,6 +19,11 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
         </dependency>
+        <!-- @ConfigurationProperties for the shared settings records. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+        </dependency>
         <!-- Annotations only (no servlet or reactive runtime), shared by both servers. -->
         <dependency>
             <groupId>org.springframework</groupId>

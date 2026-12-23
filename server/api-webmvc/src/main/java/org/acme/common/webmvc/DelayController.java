@@ -8,7 +8,6 @@ import org.acme.common.core.service.DelayService;
 import org.acme.common.core.web.ApiPaths;
 import org.acme.common.core.web.openapi.ApiDocs;
 import org.acme.common.core.web.openapi.DelayApiResponses;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +23,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  */
 @RestController
 @RequestMapping(ApiPaths.BASE)
-@CrossOrigin(origins = "${app.cors.allowed-origins:*}")
 @Tag(name = ApiDocs.DELAY_TAG)
 public class DelayController {
 

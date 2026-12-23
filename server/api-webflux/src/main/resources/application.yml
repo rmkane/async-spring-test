@@ -5,6 +5,8 @@ server:
   port: 8081
 
 app:
+  cors:
+    allowed-origins: "*"
   openapi:
     title: Delay API (Spring WebFlux)
     description: >

@@ -2,6 +2,7 @@ package org.acme.common.webflux;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -53,4 +54,13 @@ class DelayControllerTest {
                 .jsonPath("$.detail").value(String.class, d -> assertThat(d).contains("timeoutMs"));
     }
 
+    @Test
+    void allowsCrossOriginPreflight() {
+        client.options().uri("/api/delay/non-blocking")
+                .header("Origin", "http://localhost:4173")
+                .header("Access-Control-Request-Method", "POST")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals("Access-Control-Allow-Origin", "*");
+    }
 }

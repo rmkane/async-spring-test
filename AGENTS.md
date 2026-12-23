@@ -67,6 +67,14 @@ Use each module's own package manager: Maven in `server/`, pnpm (not npm or yarn
   pass.
 - **Java:** use records for request and response models.
 
+## Configuration
+
+- **Java:** bind settings to a `@ConfigurationProperties` record (for example,
+  `OpenApiProperties` for `app.openapi.*`, `CorsProperties` for `app.cors.*`) and inject
+  the record. Don't use `@Value` or `${...}` placeholders in annotations. Put defaults on
+  the record with `@DefaultValue`, and list every setting in `application.yml`.
+- **Clients:** read environment variables in one config module (`src/server/config.ts`,
+  `loadtest/config.py`), not throughout the code.
 
 ## Contracts that must stay in sync
 
