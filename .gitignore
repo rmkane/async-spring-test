@@ -1,0 +1,23 @@
+# Build output
+target/
+dist/
+
+# Dependencies and local environments
+node_modules/
+.venv/
+
+# Tool caches
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local env files (stack.env holds only container URLs and is committed)
+.env
+.env.*
+*.local
