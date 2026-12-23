@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MVC vs WebFlux load test</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>MVC vs WebFlux</h1>
+        <p class="lede">
+          Fires <em>N</em> concurrent <code>POST /api/delay</code> requests at each server and measures how long the
+          whole batch takes. With unlimited concurrency, total time ≈ the delay. A blocking sleep holds a server thread for
+          the whole delay, so a capped thread pool turns the batch into waves; <code>Mono.delay</code> holds no thread.
+        </p>
+      </header>
+
+      <form id="form">
+        <label>Requests <input name="requests" type="number" min="1" max="5000" value="1000" required /></label>
+        <label>Delay (ms) <input name="timeoutMs" type="number" min="0" max="60000" value="1000" required /></label>
+        <label>
+          Target
+          <select name="target"></select>
+        </label>
+        <label>
+          Runner
+          <select name="runner"></select>
+        </label>
+        <label class="wide">WebMVC URL <input name="webmvcUrl" type="url" required /></label>
+        <label class="wide">WebFlux URL <input name="webfluxUrl" type="url" required /></label>
+        <p class="hint wide" id="runner-hint"></p>
+        <button type="submit" id="run">Run</button>
+      </form>
+
+      <section id="status" aria-live="polite"></section>
+      <section id="results"></section>
+
+      <section>
+        <h2>History</h2>
+        <table id="history">
+          <thead>
+            <tr>
+              <th>Time</th><th>Target</th><th>Runner</th><th>Requests</th><th>Delay</th>
+              <th>Total</th><th>p50</th><th>p95</th><th>Max</th><th>Failed</th><th>Threads</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
