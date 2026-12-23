@@ -1,34 +1,31 @@
-.PHONY: install dev build typecheck test preview docker-build up down logs clean
+include ../../mk/help.mk
 
-install:
+##@ Develop
+
+.PHONY: install dev build preview clean
+install: ## Install dependencies
 	pnpm install
 
-dev: install
+dev: install ## Run the dev server on :5173
 	pnpm dev
 
-build: install
+build: install ## Type-check and build to dist/
 	pnpm build
 
-typecheck: install
-	pnpm typecheck
-
-test: install
-	pnpm test
-
-preview: build
+preview: build ## Serve the build on :4173
 	pnpm preview
 
-docker-build:
-	docker compose build
-
-up:
-	docker compose up --build -d
-
-down:
-	docker compose down
-
-logs:
-	docker compose logs -f
-
-clean:
+clean: ## Remove dist/ and node_modules/
 	rm -rf dist node_modules
+
+##@ Checks
+
+.PHONY: typecheck test
+typecheck: install ## Type-check with tsc
+	pnpm typecheck
+
+test: install ## Run vitest
+	pnpm test
+
+##@ Docker (Node client only)
+include ../../mk/compose.mk

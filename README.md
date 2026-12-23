@@ -111,8 +111,9 @@ client/python/   uv package "loadtest": CLI + FastAPI runner
 compose.yaml     full stack; each module also has its own compose.yaml
 ```
 
-Each module has its own Makefile. From the root, `make test` runs every test suite and
-`make lint` runs every linter and type-checker.
+Each module has its own Makefile. Run `make` in any directory to list its targets. From
+the root, `make test` runs every test suite and `make lint` runs every linter and
+type-checker.
 
 ## Contributing
 

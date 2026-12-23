@@ -1,41 +1,40 @@
-.PHONY: install serve run test lint format docker-build up down logs clean
+include ../../mk/help.mk
 
-REQUESTS ?= 1000
-DELAY ?= 1000
-TARGET ?= all
+##@ Develop
 
-install:
+.PHONY: install serve clean
+install: ## Install dependencies into .venv
 	uv sync
 
-serve: install
+serve: install ## Run the HTTP API on :8000
 	uv run loadtest serve --port 8000
 
-# make run TARGET=webflux REQUESTS=5000 DELAY=1000
-run: install
-	uv run loadtest run -t $(TARGET) -n $(REQUESTS) -d $(DELAY)
+clean: ## Remove .venv and tool caches
+	rm -rf .venv .pytest_cache .ruff_cache
 
-test: install
+##@ Load test
+
+TARGET ?= all ## all, a server (webmvc, webflux) or one target
+REQUESTS ?= 1000 ## Concurrent requests per target
+DELAY ?= 1000 ## Delay per request, ms
+
+.PHONY: run
+run: install ## Run one batch per target and print a table
+	uv run loadtest run -t $(strip $(TARGET)) -n $(strip $(REQUESTS)) -d $(strip $(DELAY))
+
+##@ Checks
+
+.PHONY: test lint format
+test: install ## Run pytest
 	uv run pytest
 
-lint: install
+lint: install ## Check lint and formatting with ruff
 	uv run ruff check src tests
 	uv run ruff format --check src tests
 
-format: install
+format: install ## Fix lint and formatting with ruff
 	uv run ruff check --fix src tests
 	uv run ruff format src tests
 
-docker-build:
-	docker compose build
-
-up:
-	docker compose up --build -d
-
-down:
-	docker compose down
-
-logs:
-	docker compose logs -f
-
-clean:
-	rm -rf .venv .pytest_cache .ruff_cache
+##@ Docker (Python client only)
+include ../../mk/compose.mk

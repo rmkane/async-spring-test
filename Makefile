@@ -1,47 +1,43 @@
-.PHONY: up down build logs ps test lint dev-webmvc dev-webflux dev-client-node dev-client-python loadtest
+include mk/help.mk
 
 CLIENTS := client/node client/python
+UP_MESSAGE := Web UI: http://localhost:4173   Python API: http://localhost:8000/docs   WebMVC: :8080   WebFlux: :8081
 
-# Docker: full stack (both servers + both clients)
-up:
-	docker compose up --build -d
-	@echo "Web UI: http://localhost:4173   Python API: http://localhost:8000/docs   WebMVC: :8080   WebFlux: :8081"
+##@ Docker: full stack (both servers + both clients)
+include mk/compose.mk
 
-down:
-	docker compose down
+##@ Checks (every module)
 
-build:
-	docker compose build
-
-logs:
-	docker compose logs -f
-
-ps:
-	docker compose ps
-
-# Tests and checks for every module
-test:
+.PHONY: test lint
+test: ## Run every test suite
 	$(MAKE) -C server test
 	$(foreach c,$(CLIENTS),$(MAKE) -C $(c) test &&) true
 
-lint:
+lint: ## Run every linter and type-checker
 	$(MAKE) -C client/node typecheck
 	$(MAKE) -C client/python lint
 
-# Local, without Docker (run each in its own terminal)
-dev-webmvc:
+##@ Local, without Docker (run each in its own terminal)
+
+.PHONY: dev-webmvc dev-webflux dev-client-node dev-client-python
+dev-webmvc: ## Run the WebMVC server on :8080
 	$(MAKE) -C server run-webmvc
 
-dev-webflux:
+dev-webflux: ## Run the WebFlux server on :8081
 	$(MAKE) -C server run-webflux
 
-dev-client-node:
+dev-client-node: ## Run the web UI + Node runner on :5173
 	$(MAKE) -C client/node dev
 
-dev-client-python:
+dev-client-python: ## Run the Python client API on :8000
 	$(MAKE) -C client/python serve
 
-# One-off batch from the Python CLI against the running stack:
-#   make loadtest TARGET=webflux REQUESTS=5000 DELAY=1000
-loadtest:
-	$(MAKE) -C client/python run
+##@ Load test (Python CLI against running servers)
+
+TARGET ?= all ## all, a server (webmvc, webflux) or one target
+REQUESTS ?= 1000 ## Concurrent requests per target
+DELAY ?= 1000 ## Delay per request, ms
+
+.PHONY: loadtest
+loadtest: ## Run one batch per target and print a table
+	$(MAKE) -C client/python run TARGET=$(strip $(TARGET)) REQUESTS=$(strip $(REQUESTS)) DELAY=$(strip $(DELAY))

@@ -1,30 +1,27 @@
-.PHONY: build test run-webmvc run-webflux docker-build up down logs clean
+include ../mk/help.mk
 
-build:
+##@ Build
+
+.PHONY: build test clean
+build: ## Build all modules (skip tests)
 	mvn -B package -DskipTests
 
-test:
+test: ## Build and run all tests
 	mvn -B verify
 
-run-webmvc:
+clean: ## Remove build output
+	mvn -B -q clean
+
+##@ Run locally
+
+.PHONY: run-webmvc run-webflux
+run-webmvc: ## Run the WebMVC server on :8080
 	mvn -B -q install -DskipTests -pl core-service
 	mvn -B -pl api-webmvc spring-boot:run
 
-run-webflux:
+run-webflux: ## Run the WebFlux server on :8081
 	mvn -B -q install -DskipTests -pl core-service
 	mvn -B -pl api-webflux spring-boot:run
 
-docker-build:
-	docker compose build
-
-up:
-	docker compose up --build -d
-
-down:
-	docker compose down
-
-logs:
-	docker compose logs -f
-
-clean:
-	mvn -B -q clean
+##@ Docker (both servers)
+include ../mk/compose.mk

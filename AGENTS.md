@@ -25,6 +25,7 @@ stack.env              container-to-container URLs for the full stack
 ## Commands
 
 Run these from the repo root. Each module also has its own Makefile with the same target names.
+Run `make` (or `make help`) in any directory to list its targets and variables.
 
 | Task | Command |
 |---|---|
@@ -37,6 +38,11 @@ Run these from the repo root. Each module also has its own Makefile with the sam
 Use each module's own package manager: Maven in `server/`, pnpm (not npm or yarn) in
 `client/node/`, uv (not pip or poetry) in `client/python/`. Add dependencies with
 `pnpm add` / `uv add` so the lockfiles stay in sync.
+
+**Makefiles** include `mk/help.mk` first, so `help` is the default goal. Document every
+target with a trailing `## description` comment and every setting with `VAR ?= value ## description`.
+Group targets under `##@ Section` headers. Shared targets belong in `mk/` (for example
+`mk/compose.mk`), not copied into each Makefile.
 
 ## Code organization
 
